@@ -6,7 +6,10 @@
 // difference: the marks change no behavior, style or ARIA, and only the
 // bridge reads them.
 import { checkMarks as warnMarks } from "#dev"
-import { composedClosest } from "../../foundation/platform/platform"
+import {
+  composedClosest,
+  composedContains,
+} from "../../foundation/platform/platform"
 import {
   accessibleName,
   apart,
@@ -103,7 +106,9 @@ function nameOf(el: Element) {
   const marked = (source: Element) => {
     const region = composedClosest(source, "[data-agent-secret]")
     return (
-      source !== el && !!region && (region === source || !region.contains(el))
+      source !== el &&
+      !!region &&
+      (region === source || !composedContains(region, el))
     )
   }
   if (
