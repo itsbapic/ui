@@ -99,8 +99,13 @@ function nameOf(el: Element) {
     [...source.querySelectorAll("[aria-labelledby]")].flatMap(namersOf)
   )
   const read = [...sources, ...within]
-  const marked = (source: Element) =>
-    source !== el && source.hasAttribute("data-agent-secret")
+  // A source inside a secret region the element isn't in is secret too, like a heading it points to.
+  const marked = (source: Element) => {
+    const region = composedClosest(source, "[data-agent-secret]")
+    return (
+      source !== el && !!region && (region === source || !region.contains(el))
+    )
+  }
   if (
     !isOffLimits(read) &&
     !isSecret(legend) &&
