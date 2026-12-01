@@ -12,6 +12,8 @@ import type {
   CommandShortcutState,
 } from "./command"
 import { fieldPart, optionPart } from "../../foundation/lists/autocomplete-core"
+import { flagWhileBound, settleFlag } from "../../foundation/kernel/bound-keys"
+import { direct } from "../../foundation/kernel/live"
 import {
   currentPage,
   type CommandApi,
@@ -67,6 +69,7 @@ const unreadByItems = {
   status: [],
   mounts: [],
   settled: [],
+  listed: [],
   groupLabels: [],
   fieldName: [],
 } satisfies Record<
@@ -107,11 +110,13 @@ const commandSlots = (slot: SlotFactory<CommandStore, CommandApi>) => ({
     ...field,
     keys: [...field.keys, "Enter", "Escape", "Backspace"],
     state: (state) => ({ page: currentPage(state) }),
+    direct: direct(["aria-controls"]),
     attrs: (state, context) => ({
       ...field.attrs(state, context),
       type: "text",
       "aria-autocomplete": "list",
-      "aria-controls": `${context.id}-list`,
+      "aria-controls":
+        state.listed !== false ? `${context.id}-list` : undefined,
     }),
     bind(el, context) {
       if (dev) {
@@ -124,6 +129,7 @@ const commandSlots = (slot: SlotFactory<CommandStore, CommandApi>) => ({
           }
         )
       }
+      settleFlag(context.store, "listed")
       return field.bind(el, context)
     },
   }),
@@ -151,9 +157,11 @@ const commandSlots = (slot: SlotFactory<CommandStore, CommandApi>) => ({
       queueMicrotask(() => active && store.set({ settled: true }))
       api.internal.syncPlatform()
       const unloading = api.internal.loadMore.bind(el)
+      const unflag = flagWhileBound(store, "listed")
       return () => {
         active = false
         unloading()
+        unflag()
         store.set({ settled: false })
       }
     },

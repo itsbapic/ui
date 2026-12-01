@@ -38,6 +38,8 @@ import { deriveFromOptions } from "../../foundation/kernel/derive"
 
 type CommandStore = Omit<AutocompleteCoreState, "items"> & {
   items: CommandData | undefined
+  // Whether the list is in the page. Null until the field binds, like on a server, where one is assumed.
+  listed: boolean | null
   // The highlighted command's value, which is its key. The highlight follows it.
   value: string | null
   query: string
@@ -82,6 +84,7 @@ function initialCommandState(options: CommandOptions): CommandStore {
     apple: initialApple(),
     mounts: 0,
     settled: false,
+    listed: null,
     // Inline, so focus never has to move into the list.
     focusInList: false,
     groupLabels: [],
